@@ -35,10 +35,10 @@ def authenticate(func):
     @wraps(func)
     def wrap(request, *args, **kwargs):
         if not request.user:
-            return HttpResponseRedirect(reverse('accounts.views.login'))
+            return HttpResponseRedirect(reverse('login'))
         profile = UserProfile.objects.filter(id=request.user.id).first()
         if not profile:
-            return HttpResponseRedirect(reverse('accounts.views.login'))
+            return HttpResponseRedirect(reverse('login'))
         return func(request, *args, **kwargs)
         
     return wrap

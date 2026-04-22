@@ -23,7 +23,7 @@ def create_account(request):
             return render_page(user_exists=True)
         else:
             user = User.objects.create_user(username, email, password)
-            return redirect('main.views.home')
+            return redirect('home')
     else:
         return render_page()
         
@@ -38,7 +38,7 @@ def login(request):
         user = authenticate(username=username, password=password)
         if user is not None:
             auth_login(request, user)
-            return redirect('main.views.home')
+            return redirect('home')
         else:
             return render_page(invalid_login=True)
     else:
@@ -46,5 +46,5 @@ def login(request):
         
 def logout(request):
     auth_logout(request)
-    return redirect('main.views.home')
+    return redirect('home')
 

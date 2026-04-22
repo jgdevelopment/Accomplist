@@ -49,7 +49,7 @@ def view_project(request, slug):
     current_profile = None
     current_score = 0
     otherScores = []
-    for profile in UserProfile.objects.filter(project=project):
+    for profile in project.users.all():
         if profile.user == request.user:
             current_profile = profile
             current_score = project.score_for(profile)
@@ -70,20 +70,25 @@ def test_add_task():
 @authenticate
 def add_task(request):
     project = Project.objects.filter(slug=request.GET.get('project')).first()
-    current_user = User.objects.filter(id=request.user.id).first()
-    current_user_profile = UserProfile.objects.filter(user=current_user).first()
+    if not project:
+        return HttpResponseNotFound('<h1>Project does not exist.</h1>')
+    current_user_profile = UserProfile.objects.filter(user=request.user).first()
 
-    if not current_user_profile in UserProfile.objects.filter(project=project):
-        print(current_user_profile)
+    if current_user_profile not in project.users.all():
         return HttpResponseForbidden()
-    
-    difficulty = request.GET.get('difficulty')
-    importance = request.GET.get('importance')
+
+    try:
+        difficulty = int(request.GET.get('difficulty'))
+        importance = int(request.GET.get('importance'))
+    except (TypeError, ValueError):
+        return HttpResponse('Invalid difficulty or importance.', status=400)
     description = request.GET.get('description')
 
     task = Task.create(project, difficulty, importance, description)
     task.save()
-    
+    return HttpResponse('Task added.')
+
+
 @authenticate
 def view_task(request, id):
     def render_page(task, links):
@@ -94,14 +99,13 @@ def view_task(request, id):
         'completer':completer}
         return render(request, 'projects/view_task.html', params)
     task = Task.objects.filter(id=id).first()
-    if not Task:
+    if not task:
         return HttpResponseNotFound('<h1>Task does not exist.</h1>')
-        
+
     # must be part of project to view task
-    current_user = User.objects.filter(id=request.user.id).first()
-    current_user_profile = UserProfile.objects.filter(user=current_user).first()
-    if not current_user_profile in UserProfile.objects.filter(project=task.project):
-        return HttpResponseForbidden()   
+    current_user_profile = UserProfile.objects.filter(user=request.user).first()
+    if current_user_profile not in task.project.users.all():
+        return HttpResponseForbidden()
     
     links = list(Link.objects.filter(task=task))
      
@@ -114,11 +118,10 @@ def complete_task(request):
         return HttpResponseNotFound('<h1>Task does not exist.</h1>')
         
     project = task.project
-        
+
     # must be part of project to view task
-    current_user = User.objects.filter(id=request.user.id).first()
-    current_user_profile = UserProfile.objects.filter(user=current_user).first()
-    if not current_user_profile in UserProfile.objects.filter(project=task.project):
+    current_user_profile = UserProfile.objects.filter(user=request.user).first()
+    if current_user_profile not in task.project.users.all():
         return HttpResponseForbidden()
         
     if task.completed_by:
@@ -140,14 +143,20 @@ def get_tasks(request):
     
     return HttpResponse(serializers.serialize("json", tasks), content_type='application/json')
 
+@authenticate
 def add_link(request):
     task = Task.objects.filter(id=request.GET.get('task')).first()
     if not task:
         return HttpResponseNotFound('<h1>Task does not exist.</h1>')
+
+    current_user_profile = UserProfile.objects.filter(user=request.user).first()
+    if current_user_profile not in task.project.users.all():
+        return HttpResponseForbidden()
+
     name = request.GET.get('name')
     url = request.GET.get('url')
-        
+
     link = Link.create(task, name, url)
     link.save()
-    
+
     return HttpResponse('<h1>Added link.</h1>')

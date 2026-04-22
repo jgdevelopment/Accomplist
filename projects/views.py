@@ -31,7 +31,7 @@ def create_project(request):
                 
         project.save()
         
-        return HttpResponseRedirect(reverse('projects.views.view_project', args=(project.slug,)))
+        return HttpResponseRedirect(reverse('view_project', args=(project.slug,)))
     
     return render_page()
 
@@ -57,7 +57,7 @@ def view_project(request, slug):
             otherScores.append([profile, project.score_for(profile)])
             
     if not current_profile:
-        return HttpResponseRedirect(reverse('accounts.views.login'))
+        return HttpResponseRedirect(reverse('login'))
 
     def sortKey(x):
         return x[1]

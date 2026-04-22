@@ -28,7 +28,7 @@ def create_account(request):
             user = User.objects.create_user(username, email, password)
             profile = UserProfile.create(user)
             profile.save()
-            return redirect('main.views.home')
+            return redirect('home')
     else:
         return render_page()
         
@@ -43,7 +43,7 @@ def login(request):
         user = authenticate(username=username, password=password)
         if user is not None:
             auth_login(request, user)
-            return redirect('main.views.home')
+            return redirect('home')
         else:
             return render_page(invalid_login=True)
     else:
@@ -51,7 +51,7 @@ def login(request):
         
 def logout(request):
     auth_logout(request)
-    return redirect('main.views.home')
+    return redirect('home')
 
 def setup(request):
     u = User.objects.create_user(username='jsmith', email='jsmith2@yahoo.com', password='password')

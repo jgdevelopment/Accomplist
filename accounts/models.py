@@ -17,8 +17,8 @@ class Color(models.Model):
     def create(cls, r, g, b):
         return Color(r=r, g=g, b=b)
     
-    def __str_(self):
-        return '[Color: (' + str(r) + ', ' + str(g) + ', ' + str(b) + ') ]'
+    def __str__(self):
+        return '[Color: (' + str(self.r) + ', ' + str(self.g) + ', ' + str(self.b) + ') ]'
 
 class UserProfile(models.Model):
     user = models.ForeignKey(User, unique=True)
@@ -34,12 +34,12 @@ class UserProfile(models.Model):
 def authenticate(func):
     @wraps(func)
     def wrap(request, *args, **kwargs):
-        if not request.user:
+        if not request.user.is_authenticated:
             return HttpResponseRedirect(reverse('accounts.views.login'))
-        profile = UserProfile.objects.filter(id=request.user.id).first()
+        profile = UserProfile.objects.filter(user=request.user).first()
         if not profile:
             return HttpResponseRedirect(reverse('accounts.views.login'))
         return func(request, *args, **kwargs)
-        
+
     return wrap
     
